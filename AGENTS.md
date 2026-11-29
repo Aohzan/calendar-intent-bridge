@@ -41,8 +41,8 @@ Tools come from `mise.toml` (no version younger than 7 days).
 - `mise run install`, `mise run lint` (prek: codespell, yamllint,
   markdownlint, zizmor, committed, Android lint and unit tests),
   `mise run test` (`scripts/gradle.sh assembleDebug lint test`).
-- `scripts/gradle.sh` uses `ANDROID_HOME` or `sdk.dir`, otherwise Podman or
-  Docker with the image of `compileSdk`; keep its default tag in line.
+- `scripts/gradle.sh` uses `ANDROID_HOME` or `sdk.dir`, otherwise rootless
+  Podman with the image of `compileSdk`; keep its default tag in line.
 
 ## Releases
 
