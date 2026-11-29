@@ -1,8 +1,10 @@
 package app.calendarbridge
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.CalendarContract
 import android.widget.Button
@@ -10,9 +12,14 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.concurrent.thread
 
-/** Home screen: explanation and bridge test. */
+/** Home screen: explanation, bridge test, update check and source code link. */
 class MainActivity : Activity() {
+
+    private val currentVersion by lazy {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,9 +36,21 @@ class MainActivity : Activity() {
                 "The event is converted into an .ics file that you can open in your calendar " +
                 "app or share (by email, for example).\n"
         })
+        layout.addView(TextView(this).apply {
+            textSize = 14f
+            text = "Version $currentVersion\n"
+        })
         layout.addView(Button(this).apply {
             text = "Test with a sample event"
             setOnClickListener { test() }
+        })
+        layout.addView(Button(this).apply {
+            text = "Check for updates"
+            setOnClickListener { checkForUpdates(this) }
+        })
+        layout.addView(Button(this).apply {
+            text = "Source code on GitHub"
+            setOnClickListener { open(Updates.REPOSITORY_URL) }
         })
 
         setContentView(ScrollView(this).apply {
@@ -54,6 +73,46 @@ class MainActivity : Activity() {
             startActivity(i)
         } catch (_: ActivityNotFoundException) {
             toast("No app received the intent: installation issue?")
+        }
+    }
+
+    /** Asks GitHub for the latest release and offers to download its APK when it is newer. */
+    private fun checkForUpdates(button: Button) {
+        button.isEnabled = false
+        thread {
+            val result = runCatching { Updates.latest() }
+            runOnUiThread {
+                button.isEnabled = true
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result
+                    .onSuccess { release -> showUpdate(release) }
+                    .onFailure { toast("Update check failed: ${it.message}") }
+            }
+        }
+    }
+
+    private fun showUpdate(release: Release?) {
+        if (release == null || !Updates.isNewer(release.version, currentVersion)) {
+            toast("Calendar Bridge is up to date ($currentVersion).")
+            return
+        }
+        AlertDialog.Builder(this, dialogTheme(this))
+            .setTitle("Version ${release.version} available")
+            .setMessage(
+                "The APK opens in your browser. Once downloaded, open it to install the update " +
+                    "(allow your browser to install apps if Android asks)."
+            )
+            .setPositiveButton("Download") { _, _ -> open(release.apkUrl ?: release.pageUrl) }
+            .setNeutralButton("Release notes") { _, _ -> open(release.pageUrl) }
+            .setNegativeButton("Later", null)
+            .show()
+    }
+
+    private fun open(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            toast("No browser found.")
         }
     }
 

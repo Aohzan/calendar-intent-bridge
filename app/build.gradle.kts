@@ -55,4 +55,5 @@ dependencies {
     implementation(libs.androidx.core)
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }
