@@ -1,4 +1,10 @@
 <resources>
     <style name="Theme.CalendarBridge" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
-    <style name="Theme.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar" />
+
+    <!-- The bridge only shows a dialog: no window animation nor preview, which
+         would show an empty frame while the dialog slides in. -->
+    <style name="Theme.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
 </resources>

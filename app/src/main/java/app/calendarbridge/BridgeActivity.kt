@@ -123,6 +123,13 @@ class BridgeActivity : Activity() {
         finish()
     }
 
+    override fun finish() {
+        super.finish()
+        // No closing animation either: the activity has nothing to show.
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+    }
+
     // ---------- Display ----------
 
     private fun summary(e: CalEvent): String = buildString {
