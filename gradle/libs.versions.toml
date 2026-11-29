@@ -1,6 +1,6 @@
 [versions]
-agp = "8.5.2"
-kotlin = "1.9.24"
+agp = "9.5.3"
+kotlin = "2.4.21"
 androidx-core = "1.13.1"
 junit = "4.13.2"
 # Real org.json for the JVM unit tests: android.jar only has stubs.
