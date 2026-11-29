@@ -10,17 +10,20 @@ does not handle that intent; texts stay generic.
 
 | Path | Content |
 | --- | --- |
-| `app/src/main/java/app/calendarbridge/BridgeActivity.kt` | Receives the intent, lenient extras parsing, dialog (open, share) |
-| `app/src/main/java/app/calendarbridge/Ics.kt` | iCalendar builder (escaping, 75-octet folding, UTC, all-day dates), unit tested |
+| `app/src/main/java/app/calendarbridge/BridgeActivity.kt` | Receives the intent, lenient extras parsing, dialog (open, share), one cache directory per event |
+| `app/src/main/java/app/calendarbridge/Ics.kt` | iCalendar builder (escaping, 75-octet folding, UTC, all-day dates at midnight UTC, safe RRULE), unit tested |
 | `app/src/main/java/app/calendarbridge/Updates.kt` | Latest GitHub release lookup and version comparison, unit tested |
 | `app/src/main/java/app/calendarbridge/MainActivity.kt` | Home screen: test intent, update check, GitHub link |
-| `gradle/libs.versions.toml` | Version catalog |
+| `app/src/main/res/values*/strings.xml` | UI texts, English and French (`values-fr`, excluded from codespell) |
+| `gradle/libs.versions.toml` | Version catalog; AGP 9 built-in Kotlin, its Kotlin Gradle plugin pinned on the buildscript classpath |
+| `scripts/gradle.sh` | Gradle wrapper with the local SDK, or in the `ghcr.io/cirruslabs/android-sdk` container without one |
 | `gradle.properties` | `appVersionName`, set by `scripts/release.sh`; `versionCode` is derived from it |
 | `scripts/release.sh` | Sets the version, builds and verifies the signed release APK into `dist/` |
 
 ## Conventions
 
-- Code, comments and commit messages in English.
+- Code, comments and commit messages in English; every UI text in
+  `strings.xml`, translated in `values-fr`.
 - Never change the package and application id `app.calendarbridge` nor the
   `FileProvider` authority `${applicationId}.files`.
 - Keep the extras parsing lenient (`Bundle.get()` on purpose): apps send
@@ -36,9 +39,10 @@ does not handle that intent; texts stay generic.
 Tools come from `mise.toml` (no version younger than 7 days).
 
 - `mise run install`, `mise run lint` (prek: codespell, yamllint,
-  markdownlint, zizmor, committed), `./gradlew assembleDebug lint test`.
-- Without a local Android SDK, run Gradle in a container:
-  `podman run --rm --userns=keep-id -v "$PWD:/work:Z" -w /work ghcr.io/cirruslabs/android-sdk:34 ./gradlew assembleDebug lint test`.
+  markdownlint, zizmor, committed, Android lint and unit tests),
+  `mise run test` (`scripts/gradle.sh assembleDebug lint test`).
+- `scripts/gradle.sh` uses `ANDROID_HOME` or `sdk.dir`, otherwise Podman or
+  Docker with the image of `compileSdk`; keep its default tag in line.
 
 ## Releases
 

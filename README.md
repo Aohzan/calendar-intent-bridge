@@ -53,18 +53,20 @@ the phone's language.
 
 - Calendar Bridge does not write to any calendar: the result depends on how
   the target app imports `.ics` files.
+- Editing an existing event (`ACTION_EDIT` with only the event URI) is not
+  supported.
 - Only one event per intent; attendees, reminders and time zones other than
   UTC are not transferred.
 
 ## Development
 
-Requirements: JDK 17 and the Android SDK (`ANDROID_HOME`, see
-`mise.local.toml.example`); tools come from `mise.toml`.
+Requirements: JDK 17 and either the Android SDK (`ANDROID_HOME`, see
+`mise.local.toml.example`) or Podman/Docker; tools come from `mise.toml`.
 
 ```sh
 mise run install   # semantic-release tooling and git hooks
-mise run lint      # prek: YAML, Markdown, spelling, workflows, commit messages
-./gradlew assembleDebug lint test
+mise run lint      # prek: YAML, Markdown, spelling, workflows, commit messages, Android lint and tests
+mise run test      # debug APK, Android lint and unit tests (scripts/gradle.sh)
 ```
 
 Releases are automatic: merging Conventional Commits to `main` runs
