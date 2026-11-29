@@ -12,7 +12,7 @@
     <string name="error_create_file">Impossible de créer le fichier : %1$s</string>
     <string name="error_no_ics_app">Aucune appli ne sait ouvrir les fichiers .ics. Utilisez « Partager… ».</string>
     <string name="error_no_app">Aucune appli disponible.</string>
-    <string name="error_no_event_details">Aucun détail d\'événement reçu : la modification d\'un événement existant n\'est pas gérée.</string>
+    <string name="error_no_event_details">Aucun détail d\'événement reçu. La modification d\'un événement existant n\'est pas gérée.</string>
 
     <!-- Home screen -->
     <string name="intro">Quand une appli (SNCF Connect, Doctolib…) propose « Ajouter à l\'agenda » et que votre appli d\'agenda ne le gère pas, choisissez « %1$s ». L\'événement est converti en fichier .ics que vous pouvez ouvrir dans votre agenda ou partager (par e-mail, par exemple).</string>

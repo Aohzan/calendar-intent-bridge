@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.provider.CalendarContract
@@ -29,12 +30,19 @@ class BridgeActivity : Activity() {
     }
 
     private var dialog: AlertDialog? = null
+    private var shown: Pair<CalEvent, Uri>? = null
+    private var nightMode = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // ACTION_EDIT of an existing event only sends its URI: there is nothing to convert.
-        val event = parse(intent)
+        // Nothing to convert, for example ACTION_EDIT of an existing event (only its URI) or
+        // extras another app could not parcel properly.
+        val event = try {
+            parse(intent)
+        } catch (_: RuntimeException) {
+            null
+        }
         if (event == null) {
             toast(getString(R.string.error_no_event_details))
             finish()
@@ -48,6 +56,25 @@ class BridgeActivity : Activity() {
             return
         }
 
+        shown = event to uri
+        showDialog(event, uri)
+    }
+
+    /**
+     * Rotation and dark mode switches keep the activity (configChanges): the event and its file
+     * stay the same, only the dialog follows the new theme.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val (event, uri) = shown ?: return
+        if ((newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) != nightMode) {
+            dialog?.dismiss()
+            showDialog(event, uri)
+        }
+    }
+
+    private fun showDialog(event: CalEvent, uri: Uri) {
+        nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         dialog = AlertDialog.Builder(this, dialogTheme(this))
             .setTitle(event.title)
             .setMessage(summary(event))
@@ -64,18 +91,22 @@ class BridgeActivity : Activity() {
 
     // ---------- Reading the intent ----------
 
-    /** The event of the intent, or null when it has neither a title nor a start time. */
+    /** The event of the intent, or null when none of its extras has a usable value. */
     private fun parse(i: Intent): CalEvent? {
         val x = i.extras ?: Bundle()
         val title = x.text(CalendarContract.Events.TITLE)
         val start = x.long(CalendarContract.EXTRA_EVENT_BEGIN_TIME)
-        if (title == null && start == null) return null
+        val endTime = x.long(CalendarContract.EXTRA_EVENT_END_TIME)
+        val location = x.text(CalendarContract.Events.EVENT_LOCATION)
+        val description = x.text(CalendarContract.Events.DESCRIPTION)
+        val rrule = x.text(CalendarContract.Events.RRULE)
+        if (listOf(title, start, endTime, location, description, rrule).all { it == null }) return null
 
         val allDay = x.bool(CalendarContract.EXTRA_EVENT_ALL_DAY)
         // All-day events are stored at midnight UTC, but some apps send local midnight.
         fun time(t: Long) = if (allDay) Ics.utcMidnight(t) else t
         val begin = time(start ?: roundedNow())
-        val end = x.long(CalendarContract.EXTRA_EVENT_END_TIME)?.let(::time)?.takeIf { it > begin }
+        val end = endTime?.let(::time)?.takeIf { it > begin }
             ?: (begin + if (allDay) DAY else HOUR)
 
         return CalEvent(
@@ -83,9 +114,9 @@ class BridgeActivity : Activity() {
             begin = begin,
             end = end,
             allDay = allDay,
-            location = x.text(CalendarContract.Events.EVENT_LOCATION),
-            description = x.text(CalendarContract.Events.DESCRIPTION),
-            rrule = x.text(CalendarContract.Events.RRULE),
+            location = location,
+            description = description,
+            rrule = rrule,
         )
     }
 
