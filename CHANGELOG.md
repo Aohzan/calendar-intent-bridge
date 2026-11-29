@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0 (2026-11-29)
+
+### Features
+
+* add a French translation ([44ce25d](https://github.com/Aohzan/calendar-intent-bridge/commit/44ce25d15c94521e3f79a4c8c0a127889331ec45))
+* add an adaptive launcher icon ([cbf8d3a](https://github.com/Aohzan/calendar-intent-bridge/commit/cbf8d3a0c558764aed3d42a9d4d09ef551073fb8))
+* add an update check and a link to the source code ([5102cdd](https://github.com/Aohzan/calendar-intent-bridge/commit/5102cddc1ac489c4fdbec4bfbd98ecf05c00eb64))
+* make the texts generic and drop the email option ([a02694a](https://github.com/Aohzan/calendar-intent-bridge/commit/a02694a6510c50065c8d03ad3d56cc553e828608))
+
+### Bug Fixes
+
+* hide the empty frame shown while the dialog slides in ([ad14a25](https://github.com/Aohzan/calendar-intent-bridge/commit/ad14a254886afef13b5bb7c6917acbc7b32f6415))
