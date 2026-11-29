@@ -2,7 +2,8 @@
 # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 version: 2
 updates:
-  # Version catalog (gradle/libs.versions.toml) and Gradle wrapper.
+  # Version catalog (gradle/libs.versions.toml) and Gradle wrapper. "fix":
+  # androidx ships in the APK and AGP/Kotlin build it, so an update releases.
   - package-ecosystem: gradle
     directory: /
     schedule:
@@ -10,7 +11,7 @@ updates:
     cooldown:
       default-days: 7
     commit-message:
-      prefix: build
+      prefix: fix
       include: scope
     groups:
       androidx:
@@ -41,7 +42,7 @@ updates:
     commit-message:
       prefix: build
     ignore:
-      # Major 10 needs conventional-changelog-writer 9, which
-      # @semantic-release/release-notes-generator does not use yet.
+      # Keep the preset on the major that semantic-release's
+      # release-notes-generator supports (10 with semantic-release 26).
       - dependency-name: conventional-changelog-conventionalcommits
         update-types: [version-update:semver-major]

@@ -21,5 +21,5 @@ description = "Run every linter on the whole repository"
 run = "prek run --all-files"
 
 [tasks.test]
-description = "Build the debug APK, run Android lint and the unit tests (needs ANDROID_HOME)"
-run = "./gradlew assembleDebug lint test"
+description = "Build the debug APK, run Android lint and the unit tests"
+run = "scripts/gradle.sh assembleDebug lint test"

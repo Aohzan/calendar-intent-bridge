@@ -39,8 +39,8 @@ jobs:
           key: prek-${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run linters
-        # no-commit-to-branch only guards local commits.
-        run: SKIP=no-commit-to-branch prek run --all-files --show-diff-on-failure
+        # no-commit-to-branch only guards local commits; Gradle has its own job.
+        run: SKIP=no-commit-to-branch,gradle-lint-test prek run --all-files --show-diff-on-failure
 
       - name: Check commit messages
         # Dependabot subjects name long paths and packages; their prefix is set in dependabot.yml.
