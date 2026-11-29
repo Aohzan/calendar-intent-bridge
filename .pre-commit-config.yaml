@@ -52,5 +52,5 @@ repos:
         name: Android lint and unit tests
         entry: scripts/gradle.sh lint test
         language: system
-        files: \.(kt|kts|xml|toml|properties)$
+        files: ^(app/|gradle/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|gradlew(\.bat)?$|scripts/gradle\.sh$)
         pass_filenames: false

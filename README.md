@@ -61,7 +61,7 @@ the phone's language.
 ## Development
 
 Requirements: JDK 17 and either the Android SDK (`ANDROID_HOME`, see
-`mise.local.toml.example`) or Podman/Docker; tools come from `mise.toml`.
+`mise.local.toml.example`) or Podman; tools come from `mise.toml`.
 
 ```sh
 mise run install   # semantic-release tooling and git hooks
