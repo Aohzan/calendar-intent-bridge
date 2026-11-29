@@ -1,0 +1,47 @@
+---
+# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+version: 2
+updates:
+  # Version catalog (gradle/libs.versions.toml) and Gradle wrapper.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      androidx:
+        patterns: ["androidx.*"]
+      # The Kotlin Gradle plugin and AGP often need to move together.
+      kotlin-agp:
+        patterns:
+          - "com.android.*"
+          - "org.jetbrains.kotlin*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+
+  # semantic-release tooling: no release needed.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+    ignore:
+      # Major 10 needs conventional-changelog-writer 9, which
+      # @semantic-release/release-notes-generator does not use yet.
+      - dependency-name: conventional-changelog-conventionalcommits
+        update-types: [version-update:semver-major]
