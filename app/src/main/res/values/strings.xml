@@ -13,7 +13,7 @@
     <string name="error_create_file">Could not create the file: %1$s</string>
     <string name="error_no_ics_app">No app can open .ics files. Use \"Share…\" instead.</string>
     <string name="error_no_app">No app available.</string>
-    <string name="error_no_event_details">No event details received: editing an existing event is not supported.</string>
+    <string name="error_no_event_details">No event details received. Editing an existing event is not supported.</string>
 
     <!-- Home screen -->
     <string name="intro">When an app (SNCF Connect, Doctolib…) offers \"Add to calendar\" and your calendar app does not handle it, pick \"%1$s\". The event is converted into an .ics file that you can open in your calendar app or share (by email, for example).</string>
