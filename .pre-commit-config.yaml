@@ -44,3 +44,13 @@ repos:
     hooks:
       - id: committed
         stages: [commit-msg]
+
+  - repo: local
+    hooks:
+      # Local SDK or Android SDK container, see scripts/gradle.sh.
+      - id: gradle-lint-test
+        name: Android lint and unit tests
+        entry: scripts/gradle.sh lint test
+        language: system
+        files: \.(kt|kts|xml|toml|properties)$
+        pass_filenames: false

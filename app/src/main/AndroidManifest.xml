@@ -25,6 +25,7 @@
         <!-- The bridge: receives "Add to calendar" requests from other apps -->
         <activity
             android:name=".BridgeActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:excludeFromRecents="true"
             android:exported="true"
             android:taskAffinity=""

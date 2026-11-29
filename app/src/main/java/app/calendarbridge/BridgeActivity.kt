@@ -14,6 +14,7 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 import java.util.TimeZone
+import java.util.UUID
 
 /**
  * Receives the standard "Add to calendar" intent (ACTION_INSERT / EDIT)
@@ -27,10 +28,18 @@ class BridgeActivity : Activity() {
         const val DAY = 86_400_000L
     }
 
+    private var dialog: AlertDialog? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // ACTION_EDIT of an existing event only sends its URI: there is nothing to convert.
         val event = parse(intent)
+        if (event == null) {
+            toast(getString(R.string.error_no_event_details))
+            finish()
+            return
+        }
         val uri = try {
             writeIcs(event)
         } catch (e: Exception) {
@@ -39,7 +48,7 @@ class BridgeActivity : Activity() {
             return
         }
 
-        AlertDialog.Builder(this, dialogTheme(this))
+        dialog = AlertDialog.Builder(this, dialogTheme(this))
             .setTitle(event.title)
             .setMessage(summary(event))
             .setPositiveButton(R.string.open_in_calendar) { _, _ -> openIcs(uri) }
@@ -48,17 +57,29 @@ class BridgeActivity : Activity() {
             .show()
     }
 
+    override fun onDestroy() {
+        dialog?.dismiss()
+        super.onDestroy()
+    }
+
     // ---------- Reading the intent ----------
 
-    private fun parse(i: Intent): CalEvent {
+    /** The event of the intent, or null when it has neither a title nor a start time. */
+    private fun parse(i: Intent): CalEvent? {
         val x = i.extras ?: Bundle()
+        val title = x.text(CalendarContract.Events.TITLE)
+        val start = x.long(CalendarContract.EXTRA_EVENT_BEGIN_TIME)
+        if (title == null && start == null) return null
+
         val allDay = x.bool(CalendarContract.EXTRA_EVENT_ALL_DAY)
-        val begin = x.long(CalendarContract.EXTRA_EVENT_BEGIN_TIME) ?: roundedNow()
-        val end = x.long(CalendarContract.EXTRA_EVENT_END_TIME)?.takeIf { it > begin }
+        // All-day events are stored at midnight UTC, but some apps send local midnight.
+        fun time(t: Long) = if (allDay) Ics.utcMidnight(t) else t
+        val begin = time(start ?: roundedNow())
+        val end = x.long(CalendarContract.EXTRA_EVENT_END_TIME)?.let(::time)?.takeIf { it > begin }
             ?: (begin + if (allDay) DAY else HOUR)
 
         return CalEvent(
-            title = x.text(CalendarContract.Events.TITLE) ?: getString(R.string.event_default_title),
+            title = title ?: getString(R.string.event_default_title),
             begin = begin,
             end = end,
             allDay = allDay,
@@ -76,8 +97,12 @@ class BridgeActivity : Activity() {
     // ---------- .ics file ----------
 
     private fun writeIcs(e: CalEvent): Uri {
-        val dir = File(cacheDir, "ics").apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
+        // One directory per event: a file shared earlier (an email draft, for example) stays
+        // readable. Files older than a day are deleted; Android may also clear the cache.
+        val root = File(cacheDir, "ics")
+        val cutoff = System.currentTimeMillis() - DAY
+        root.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
+        val dir = File(root, UUID.randomUUID().toString()).apply { mkdirs() }
         val name = e.title
             .replace(Regex("[^\\p{L}\\p{N} _-]"), "")
             .trim()

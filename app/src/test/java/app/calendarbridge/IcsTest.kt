@@ -92,6 +92,49 @@ class IcsTest {
     }
 
     @Test
+    fun dropsARecurrenceRuleThatWouldBreakTheFile() {
+        val lines = unfoldedLines(Ics.build(event(rrule = "FREQ=DAILY\r\nEND:VEVENT\r\nBEGIN:VEVENT")))
+
+        assertFalse(lines.any { it.startsWith("RRULE") })
+        assertEquals(1, lines.count { it == "BEGIN:VEVENT" })
+    }
+
+    @Test
+    fun keepsAllDayTimesAlreadyAtMidnightUtc() {
+        val midnight = millis("2026-12-05T00:00:00Z")
+
+        assertEquals(midnight, Ics.utcMidnight(midnight, TimeZone.getTimeZone("Europe/Paris")))
+        assertEquals(midnight, Ics.utcMidnight(midnight, TimeZone.getTimeZone("America/New_York")))
+    }
+
+    @Test
+    fun movesLocalMidnightToTheSameDayAtMidnightUtc() {
+        // Local midnight in Paris is 23:00 UTC the day before.
+        val paris = TimeZone.getTimeZone("Europe/Paris")
+        assertEquals(millis("2026-12-05T00:00:00Z"), Ics.utcMidnight(millis("2026-12-04T23:00:00Z"), paris))
+        // Summer time: local midnight is 22:00 UTC.
+        assertEquals(millis("2026-07-14T00:00:00Z"), Ics.utcMidnight(millis("2026-07-13T22:00:00Z"), paris))
+        // West of UTC, local midnight is later the same UTC day.
+        val newYork = TimeZone.getTimeZone("America/New_York")
+        assertEquals(millis("2026-12-05T00:00:00Z"), Ics.utcMidnight(millis("2026-12-05T05:00:00Z"), newYork))
+    }
+
+    @Test
+    fun writesLocalMidnightAllDayEventsOnTheirLocalDate() {
+        val paris = TimeZone.getTimeZone("Europe/Paris")
+        val ics = Ics.build(
+            event(
+                allDay = true,
+                begin = Ics.utcMidnight(millis("2026-12-04T23:00:00Z"), paris),
+                end = Ics.utcMidnight(millis("2026-12-05T23:00:00Z"), paris),
+            ),
+        )
+
+        assertEquals("DTSTART;VALUE=DATE:20261205", property(ics, "DTSTART"))
+        assertEquals("DTEND;VALUE=DATE:20261206", property(ics, "DTEND"))
+    }
+
+    @Test
     fun writesTimedEventsInUtc() {
         val ics = Ics.build(event())
 

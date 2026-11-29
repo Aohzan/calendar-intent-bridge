@@ -1,19 +1,21 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
 }
 
 // versionName comes from gradle.properties (set by semantic-release), and
 // versionCode is derived from it so that every release upgrades the previous one.
 val appVersionName = providers.gradleProperty("appVersionName").get()
-val appVersionCode = appVersionName.split(".").map { it.toInt() }.let { (major, minor, patch) ->
-    require(minor < 100 && patch < 100) { "Minor and patch must be below 100: $appVersionName" }
+val appVersionCode = run {
+    val match = requireNotNull(Regex("""(\d+)\.(\d{1,2})\.(\d{1,2})""").matchEntire(appVersionName)) {
+        "appVersionName must be X.Y.Z with Y and Z below 100: $appVersionName"
+    }
+    val (major, minor, patch) = match.destructured.toList().map { it.toInt() }
     major * 10_000 + minor * 100 + patch
 }
 
 android {
     namespace = "app.calendarbridge"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.calendarbridge"
@@ -44,11 +46,11 @@ android {
         }
     }
 
+    // Kotlin's jvmTarget follows targetCompatibility.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
 }
 
 dependencies {

@@ -1,3 +1,4 @@
-# Copy to mise.local.toml (gitignored) and adapt to this machine.
+# Copy to mise.local.toml (gitignored) and adapt to this machine. Without
+# ANDROID_HOME, scripts/gradle.sh builds in an Android SDK container.
 [env]
 ANDROID_HOME = "{{env.HOME}}/Android/Sdk"
