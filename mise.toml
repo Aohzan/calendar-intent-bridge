@@ -1,0 +1,25 @@
+[settings]
+# Never install a tool version published less than 7 days ago.
+minimum_release_age = "7d"
+
+[tools]
+prek = "latest"
+node = "lts"
+java = "temurin-17"
+zizmor = "latest"
+committed = "latest"
+
+[tasks.install]
+description = "Install development dependencies and git hooks"
+run = [
+  "npm ci",
+  "prek install --hook-type pre-commit --hook-type commit-msg",
+]
+
+[tasks.lint]
+description = "Run every linter on the whole repository"
+run = "prek run --all-files"
+
+[tasks.test]
+description = "Build the debug APK, run Android lint and the unit tests (needs ANDROID_HOME)"
+run = "./gradlew assembleDebug lint test"

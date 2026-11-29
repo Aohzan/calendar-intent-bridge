@@ -1,0 +1,3 @@
+# Copy to mise.local.toml (gitignored) and adapt to this machine.
+[env]
+ANDROID_HOME = "{{env.HOME}}/Android/Sdk"

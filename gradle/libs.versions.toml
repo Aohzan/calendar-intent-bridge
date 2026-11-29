@@ -1,0 +1,16 @@
+[versions]
+agp = "8.5.2"
+kotlin = "1.9.24"
+androidx-core = "1.13.1"
+junit = "4.13.2"
+# Real org.json for the JVM unit tests: android.jar only has stubs.
+org-json = "20250517"
+
+[libraries]
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+junit = { module = "junit:junit", version.ref = "junit" }
+org-json = { module = "org.json:json", version.ref = "org-json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
