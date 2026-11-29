@@ -51,6 +51,34 @@ class UpdatesTest {
     }
 
     @Test
+    fun usesTheFirstApkWithADownloadUrl() {
+        val release = Updates.parse(
+            JSONObject(
+                """
+                {
+                  "tag_name": "v2.0.0",
+                  "assets": [
+                    {"name": "broken.apk", "browser_download_url": null},
+                    {"name": "android-null.apk", "browser_download_url": "null"},
+                    {"name": "calendar-bridge-v2.0.0.apk", "browser_download_url": "https://example.com/app.apk"}
+                  ]
+                }
+                """,
+            ),
+        )
+
+        assertEquals("https://example.com/app.apk", release.apkUrl)
+    }
+
+    @Test
+    fun fallsBackToTheLatestReleasePageWithoutPageUrl() {
+        // "null" is what Android's optString returns for a JSON null.
+        val release = Updates.parse(JSONObject("""{"tag_name": "v2.0.0", "html_url": "null"}"""))
+
+        assertEquals("${Updates.REPOSITORY_URL}/releases/latest", release.pageUrl)
+    }
+
+    @Test
     fun toleratesAReleaseWithoutApk() {
         val release = Updates.parse(JSONObject("""{"tag_name": "v2.0.0", "assets": []}"""))
 
