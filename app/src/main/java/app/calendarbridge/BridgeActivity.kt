@@ -34,7 +34,7 @@ class BridgeActivity : Activity() {
         val uri = try {
             writeIcs(event)
         } catch (e: Exception) {
-            toast("Could not create the file: ${e.message}")
+            toast(getString(R.string.error_create_file, e.message))
             finish()
             return
         }
@@ -42,8 +42,8 @@ class BridgeActivity : Activity() {
         AlertDialog.Builder(this, dialogTheme(this))
             .setTitle(event.title)
             .setMessage(summary(event))
-            .setPositiveButton("Open in calendar") { _, _ -> openIcs(uri) }
-            .setNeutralButton("Share…") { _, _ -> shareIcs(event, uri) }
+            .setPositiveButton(R.string.open_in_calendar) { _, _ -> openIcs(uri) }
+            .setNeutralButton(R.string.share) { _, _ -> shareIcs(event, uri) }
             .setOnCancelListener { finish() }
             .show()
     }
@@ -58,7 +58,7 @@ class BridgeActivity : Activity() {
             ?: (begin + if (allDay) DAY else HOUR)
 
         return CalEvent(
-            title = x.text(CalendarContract.Events.TITLE) ?: "Event",
+            title = x.text(CalendarContract.Events.TITLE) ?: getString(R.string.event_default_title),
             begin = begin,
             end = end,
             allDay = allDay,
@@ -95,20 +95,23 @@ class BridgeActivity : Activity() {
         val view = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "text/calendar")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        launch(view, "No app can open .ics files. Use \"Share…\" instead.")
+        launch(view, getString(R.string.error_no_ics_app))
     }
 
     private fun shareIcs(e: CalEvent, uri: Uri) {
-        launch(Intent.createChooser(sendIntent(e, uri), "Share event"), "No app available.")
+        launch(
+            Intent.createChooser(sendIntent(e, uri), getString(R.string.share_title)),
+            getString(R.string.error_no_app),
+        )
     }
 
     private fun sendIntent(e: CalEvent, uri: Uri) = Intent(Intent.ACTION_SEND).apply {
         type = "text/calendar"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_SUBJECT, "Calendar: ${e.title}")
+        putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_subject, e.title))
         putExtra(
             Intent.EXTRA_TEXT,
-            summary(e) + "\n\nOpen the attached .ics file to add the event to your calendar."
+            summary(e) + "\n\n" + getString(R.string.share_text)
         )
         clipData = ClipData.newRawUri(e.title, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -137,7 +140,7 @@ class BridgeActivity : Activity() {
             val f = DateFormat.getDateInstance(DateFormat.FULL).apply {
                 timeZone = TimeZone.getTimeZone("UTC")
             }
-            append(f.format(Date(e.begin))).append(" (all day)")
+            append(getString(R.string.all_day, f.format(Date(e.begin))))
         } else {
             val dateTime = DateFormat.getDateTimeInstance(DateFormat.FULL, DateFormat.SHORT)
             val dateOnly = DateFormat.getDateInstance(DateFormat.SHORT)

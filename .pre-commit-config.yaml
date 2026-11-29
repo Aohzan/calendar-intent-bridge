@@ -21,8 +21,8 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
-        # CHANGELOG.md is written by semantic-release.
-        exclude: ^(CHANGELOG\.md|package-lock\.json|LICENSE|gradlew(\.bat)?)$
+        # CHANGELOG.md is written by semantic-release; values-fr is French.
+        exclude: ^(CHANGELOG\.md|package-lock\.json|LICENSE|gradlew(\.bat)?|app/src/main/res/values-fr/.*)$
 
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0

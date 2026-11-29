@@ -36,7 +36,8 @@ the GitHub releases.
      that your calendar app shows as an invitation.
 
 The app's home screen has a **Test with a sample event** button that sends the
-same intent as those apps.
+same intent as those apps. The app is available in English and French, following
+the phone's language.
 
 ## How it works
 

@@ -1,0 +1,35 @@
+<resources>
+    <string name="bridge_label">Ajouter via un fichier .ics</string>
+
+    <!-- Bridge dialog -->
+    <string name="event_default_title">Événement</string>
+    <string name="all_day">%1$s (toute la journée)</string>
+    <string name="open_in_calendar">Ouvrir dans l\'agenda</string>
+    <string name="share">Partager…</string>
+    <string name="share_title">Partager l\'événement</string>
+    <string name="share_subject">Agenda : %1$s</string>
+    <string name="share_text">Ouvrez le fichier .ics joint pour ajouter l\'événement à votre agenda.</string>
+    <string name="error_create_file">Impossible de créer le fichier : %1$s</string>
+    <string name="error_no_ics_app">Aucune appli ne sait ouvrir les fichiers .ics. Utilisez « Partager… ».</string>
+    <string name="error_no_app">Aucune appli disponible.</string>
+
+    <!-- Home screen -->
+    <string name="intro">Quand une appli (SNCF Connect, Doctolib…) propose « Ajouter à l\'agenda » et que votre appli d\'agenda ne le gère pas, choisissez « %1$s ». L\'événement est converti en fichier .ics que vous pouvez ouvrir dans votre agenda ou partager (par e-mail, par exemple).</string>
+    <string name="version">Version %1$s</string>
+    <string name="test_button">Tester avec un événement d\'exemple</string>
+    <string name="check_updates">Rechercher une mise à jour</string>
+    <string name="source_code">Code source sur GitHub</string>
+    <string name="test_event_title">Test de Calendar Bridge</string>
+    <string name="test_event_description">Événement de test, vous pouvez le supprimer.</string>
+    <string name="error_no_receiver">Aucune appli n\'a reçu l\'intent : problème d\'installation ?</string>
+    <string name="error_no_browser">Aucun navigateur trouvé.</string>
+
+    <!-- Update check -->
+    <string name="update_failed">Échec de la recherche de mise à jour : %1$s</string>
+    <string name="up_to_date">Calendar Bridge est à jour (%1$s).</string>
+    <string name="update_available">Version %1$s disponible</string>
+    <string name="update_message">L\'APK s\'ouvre dans votre navigateur. Une fois téléchargé, ouvrez-le pour installer la mise à jour (autorisez votre navigateur à installer des applis si Android le demande).</string>
+    <string name="download">Télécharger</string>
+    <string name="release_notes">Notes de version</string>
+    <string name="later">Plus tard</string>
+</resources>

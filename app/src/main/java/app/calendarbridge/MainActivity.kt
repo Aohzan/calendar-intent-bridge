@@ -31,25 +31,22 @@ class MainActivity : Activity() {
         }
         layout.addView(TextView(this).apply {
             textSize = 16f
-            text = "When an app (SNCF Connect, Doctolib…) offers \"Add to calendar\" and your " +
-                "calendar app does not handle it, pick \"${getString(R.string.bridge_label)}\". " +
-                "The event is converted into an .ics file that you can open in your calendar " +
-                "app or share (by email, for example).\n"
+            text = getString(R.string.intro, getString(R.string.bridge_label)) + "\n"
         })
         layout.addView(TextView(this).apply {
             textSize = 14f
-            text = "Version $currentVersion\n"
+            text = getString(R.string.version, currentVersion) + "\n"
         })
         layout.addView(Button(this).apply {
-            text = "Test with a sample event"
+            setText(R.string.test_button)
             setOnClickListener { test() }
         })
         layout.addView(Button(this).apply {
-            text = "Check for updates"
+            setText(R.string.check_updates)
             setOnClickListener { checkForUpdates(this) }
         })
         layout.addView(Button(this).apply {
-            text = "Source code on GitHub"
+            setText(R.string.source_code)
             setOnClickListener { open(Updates.REPOSITORY_URL) }
         })
 
@@ -64,15 +61,15 @@ class MainActivity : Activity() {
         val begin = System.currentTimeMillis() + 86_400_000L
         val i = Intent(Intent.ACTION_INSERT)
             .setData(CalendarContract.Events.CONTENT_URI)
-            .putExtra(CalendarContract.Events.TITLE, "Calendar Bridge test")
+            .putExtra(CalendarContract.Events.TITLE, getString(R.string.test_event_title))
             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
             .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, begin + 3_600_000L)
             .putExtra(CalendarContract.Events.EVENT_LOCATION, "Gare de Lyon, Paris")
-            .putExtra(CalendarContract.Events.DESCRIPTION, "Test event, feel free to delete.")
+            .putExtra(CalendarContract.Events.DESCRIPTION, getString(R.string.test_event_description))
         try {
             startActivity(i)
         } catch (_: ActivityNotFoundException) {
-            toast("No app received the intent: installation issue?")
+            toast(getString(R.string.error_no_receiver))
         }
     }
 
@@ -86,25 +83,22 @@ class MainActivity : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 result
                     .onSuccess { release -> showUpdate(release) }
-                    .onFailure { toast("Update check failed: ${it.message}") }
+                    .onFailure { toast(getString(R.string.update_failed, it.message)) }
             }
         }
     }
 
     private fun showUpdate(release: Release?) {
         if (release == null || !Updates.isNewer(release.version, currentVersion)) {
-            toast("Calendar Bridge is up to date ($currentVersion).")
+            toast(getString(R.string.up_to_date, currentVersion))
             return
         }
         AlertDialog.Builder(this, dialogTheme(this))
-            .setTitle("Version ${release.version} available")
-            .setMessage(
-                "The APK opens in your browser. Once downloaded, open it to install the update " +
-                    "(allow your browser to install apps if Android asks)."
-            )
-            .setPositiveButton("Download") { _, _ -> open(release.apkUrl ?: release.pageUrl) }
-            .setNeutralButton("Release notes") { _, _ -> open(release.pageUrl) }
-            .setNegativeButton("Later", null)
+            .setTitle(getString(R.string.update_available, release.version))
+            .setMessage(R.string.update_message)
+            .setPositiveButton(R.string.download) { _, _ -> open(release.apkUrl ?: release.pageUrl) }
+            .setNeutralButton(R.string.release_notes) { _, _ -> open(release.pageUrl) }
+            .setNegativeButton(R.string.later, null)
             .show()
     }
 
@@ -112,7 +106,7 @@ class MainActivity : Activity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: ActivityNotFoundException) {
-            toast("No browser found.")
+            toast(getString(R.string.error_no_browser))
         }
     }
 
