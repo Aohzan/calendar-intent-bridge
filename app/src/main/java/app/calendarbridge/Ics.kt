@@ -1,6 +1,7 @@
 package app.calendarbridge
 
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -47,12 +48,32 @@ object Ics {
         lines += "SUMMARY:${escape(e.title)}"
         e.location?.let { lines += "LOCATION:${escape(it)}" }
         e.description?.let { lines += "DESCRIPTION:${escape(it)}" }
-        e.rrule?.let { lines += "RRULE:${it.removePrefix("RRULE:")}" }
+        rrule(e.rrule)?.let { lines += "RRULE:$it" }
         lines += "END:VEVENT"
         lines += "END:VCALENDAR"
 
         return lines.joinToString(separator = "\r\n", postfix = "\r\n") { fold(it) }
     }
+
+    /**
+     * Midnight UTC of the day of [millis]. Kept as is when already at midnight UTC (how
+     * CalendarContract stores all-day events), otherwise the day in [zone] (apps that send
+     * local midnight).
+     */
+    fun utcMidnight(millis: Long, zone: TimeZone = TimeZone.getDefault()): Long {
+        if (Math.floorMod(millis, 86_400_000L) == 0L) return millis
+        val local = Calendar.getInstance(zone).apply { timeInMillis = millis }
+        return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
+        }.timeInMillis
+    }
+
+    /** The recurrence rule without its prefix; dropped when it could break the file. */
+    private fun rrule(value: String?): String? = value
+        ?.removePrefix("RRULE:")
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() && it.none(Char::isISOControl) }
 
     private fun escape(s: String): String = s
         .replace("\\", "\\\\")
