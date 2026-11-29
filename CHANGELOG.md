@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1](https://github.com/Aohzan/calendar-intent-bridge/compare/v1.0.0...v1.0.1) (2026-11-29)
+
+### Bug Fixes
+
+* address the review findings and upgrade the build ([#7](https://github.com/Aohzan/calendar-intent-bridge/issues/7)) ([93aeb6f](https://github.com/Aohzan/calendar-intent-bridge/commit/93aeb6fe9611ac642d12c883447f4c57b93807d5))
+
 ## 1.0.0 (2026-11-29)
 
 ### Features
