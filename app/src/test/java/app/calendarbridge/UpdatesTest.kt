@@ -42,6 +42,15 @@ class UpdatesTest {
     }
 
     @Test
+    fun ignoresAnApkWithoutDownloadUrl() {
+        val release = Updates.parse(
+            JSONObject("""{"tag_name": "v2.0.0", "assets": [{"name": "calendar-bridge-v2.0.0.apk"}]}"""),
+        )
+
+        assertNull(release.apkUrl)
+    }
+
+    @Test
     fun toleratesAReleaseWithoutApk() {
         val release = Updates.parse(JSONObject("""{"tag_name": "v2.0.0", "assets": []}"""))
 

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Bundle
 import android.provider.CalendarContract
@@ -95,7 +96,15 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this, dialogTheme(this))
             .setTitle(getString(R.string.update_available, release.version))
-            .setMessage(R.string.update_message)
+            .setMessage(
+                getString(R.string.update_message) +
+                    // A debug build has another signature: Android refuses the update.
+                    if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                        "\n\n" + getString(R.string.update_debug_build)
+                    } else {
+                        ""
+                    }
+            )
             .setPositiveButton(R.string.download) { _, _ -> open(release.apkUrl ?: release.pageUrl) }
             .setNeutralButton(R.string.release_notes) { _, _ -> open(release.pageUrl) }
             .setNegativeButton(R.string.later, null)

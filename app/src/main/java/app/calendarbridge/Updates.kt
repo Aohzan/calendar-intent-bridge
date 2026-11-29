@@ -37,6 +37,7 @@ object Updates {
             .map { assets!!.getJSONObject(it) }
             .firstOrNull { it.optString("name").endsWith(".apk") }
             ?.optString("browser_download_url")
+            ?.takeIf { it.isNotEmpty() }
         return Release(
             version = json.getString("tag_name").removePrefix("v"),
             apkUrl = apkUrl,
