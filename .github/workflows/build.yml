@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Create project files
+      - name: Create project files (part 1)
         run: |
           cat > .gitignore <<'__END_OF_FILE__'
           .gradle/
@@ -102,6 +102,205 @@ jobs:
               </application>
           </manifest>
           __END_OF_FILE__
+          mkdir -p app/src/main/java/app/calendarbridge
+          cat > app/src/main/java/app/calendarbridge/Ics.kt <<'__END_OF_FILE__'
+          package app.calendarbridge
+
+          import java.text.SimpleDateFormat
+          import java.util.Date
+          import java.util.Locale
+          import java.util.TimeZone
+          import java.util.UUID
+
+          data class CalEvent(
+              val title: String,
+              val begin: Long,
+              val end: Long,
+              val allDay: Boolean,
+              val location: String?,
+              val description: String?,
+              val rrule: String?,
+          )
+
+          /** Builds an iCalendar file (RFC 5545) from an event. */
+          object Ics {
+
+              private fun utc(pattern: String) =
+                  SimpleDateFormat(pattern, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+
+              fun build(e: CalEvent): String {
+                  val stamp = utc("yyyyMMdd'T'HHmmss'Z'")
+                  // Android stores all-day events at midnight UTC
+                  val day = utc("yyyyMMdd")
+
+                  val lines = mutableListOf(
+                      "BEGIN:VCALENDAR",
+                      "VERSION:2.0",
+                      "PRODID:-//Calendar Bridge//EN",
+                      "CALSCALE:GREGORIAN",
+                      "METHOD:PUBLISH",
+                      "BEGIN:VEVENT",
+                      "UID:${UUID.randomUUID()}@calendar-bridge",
+                      "DTSTAMP:${stamp.format(Date())}",
+                  )
+                  if (e.allDay) {
+                      lines += "DTSTART;VALUE=DATE:${day.format(Date(e.begin))}"
+                      lines += "DTEND;VALUE=DATE:${day.format(Date(e.end))}"
+                  } else {
+                      lines += "DTSTART:${stamp.format(Date(e.begin))}"
+                      lines += "DTEND:${stamp.format(Date(e.end))}"
+                  }
+                  lines += "SUMMARY:${escape(e.title)}"
+                  e.location?.let { lines += "LOCATION:${escape(it)}" }
+                  e.description?.let { lines += "DESCRIPTION:${escape(it)}" }
+                  e.rrule?.let { lines += "RRULE:${it.removePrefix("RRULE:")}" }
+                  lines += "END:VEVENT"
+                  lines += "END:VCALENDAR"
+
+                  return lines.joinToString(separator = "\r\n", postfix = "\r\n") { fold(it) }
+              }
+
+              private fun escape(s: String): String = s
+                  .replace("\\", "\\\\")
+                  .replace(";", "\\;")
+                  .replace(",", "\\,")
+                  .replace("\r\n", "\\n")
+                  .replace("\n", "\\n")
+                  .replace("\r", "")
+
+              /** Folds lines at 75 octets without splitting a UTF-8 character. */
+              private fun fold(line: String): String {
+                  val out = StringBuilder()
+                  var bytes = 0
+                  var limit = 75
+                  var i = 0
+                  while (i < line.length) {
+                      val cp = line.codePointAt(i)
+                      val size = String(Character.toChars(cp)).toByteArray(Charsets.UTF_8).size
+                      if (bytes + size > limit) {
+                          out.append("\r\n ")
+                          bytes = 0
+                          limit = 74 // the continuation space counts as 1 octet
+                      }
+                      out.appendCodePoint(cp)
+                      bytes += size
+                      i += Character.charCount(cp)
+                  }
+                  return out.toString()
+              }
+          }
+          __END_OF_FILE__
+          mkdir -p app/src/main/java/app/calendarbridge
+          cat > app/src/main/java/app/calendarbridge/Prefs.kt <<'__END_OF_FILE__'
+          package app.calendarbridge
+
+          import android.app.Activity
+          import android.app.AlertDialog
+          import android.content.Context
+          import android.content.res.Configuration
+          import android.text.InputType
+          import android.widget.EditText
+          import android.widget.FrameLayout
+          import android.widget.Toast
+
+          object Prefs {
+              private const val KEY_EMAIL = "email"
+
+              private fun sp(c: Context) = c.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+
+              fun email(c: Context): String? = sp(c).getString(KEY_EMAIL, null)?.takeIf { it.isNotBlank() }
+
+              fun askEmail(a: Activity, onSaved: () -> Unit, onCancel: () -> Unit = {}) {
+                  val input = EditText(a).apply {
+                      inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                      hint = "name@company.com"
+                      setText(email(a) ?: "")
+                  }
+                  val pad = (20 * a.resources.displayMetrics.density).toInt()
+                  val box = FrameLayout(a).apply {
+                      setPadding(pad, pad / 2, pad, 0)
+                      addView(input)
+                  }
+                  AlertDialog.Builder(a, dialogTheme(a))
+                      .setTitle("Your email address (the one set up in Nine)")
+                      .setView(box)
+                      .setPositiveButton("Save") { _, _ ->
+                          val value = input.text.toString().trim()
+                          if (value.contains("@")) {
+                              sp(a).edit().putString(KEY_EMAIL, value).apply()
+                              onSaved()
+                          } else {
+                              Toast.makeText(a.applicationContext, "Invalid address", Toast.LENGTH_SHORT).show()
+                              onCancel()
+                          }
+                      }
+                      .setNegativeButton("Cancel") { _, _ -> onCancel() }
+                      .setOnCancelListener { onCancel() }
+                      .show()
+              }
+          }
+
+          fun dialogTheme(c: Context): Int {
+              val night = (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                  Configuration.UI_MODE_NIGHT_YES
+              return if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert
+              else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+          }
+          __END_OF_FILE__
+          mkdir -p app/src/main/res/values-night
+          cat > app/src/main/res/values-night/themes.xml <<'__END_OF_FILE__'
+          <resources>
+              <style name="Theme.CalendarBridge" parent="@android:style/Theme.DeviceDefault.NoActionBar" />
+          </resources>
+          __END_OF_FILE__
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/strings.xml <<'__END_OF_FILE__'
+          <resources>
+              <string name="app_name">Calendar Bridge</string>
+              <string name="bridge_label">Add via Nine</string>
+          </resources>
+          __END_OF_FILE__
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/themes.xml <<'__END_OF_FILE__'
+          <resources>
+              <style name="Theme.CalendarBridge" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
+              <style name="Theme.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar" />
+          </resources>
+          __END_OF_FILE__
+          mkdir -p app/src/main/res/xml
+          cat > app/src/main/res/xml/file_paths.xml <<'__END_OF_FILE__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+              <cache-path name="ics" path="ics/" />
+          </paths>
+          __END_OF_FILE__
+          cat > build.gradle.kts <<'__END_OF_FILE__'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          __END_OF_FILE__
+          cat > gradle.properties <<'__END_OF_FILE__'
+          org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          __END_OF_FILE__
+          cat > settings.gradle.kts <<'__END_OF_FILE__'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "CalendarBridge"
+          include(":app")
+          __END_OF_FILE__
+
+# ===== PART 2 of 2 =====
+      - name: Create project files (part 2)
+        run: |
           mkdir -p app/src/main/java/app/calendarbridge
           cat > app/src/main/java/app/calendarbridge/BridgeActivity.kt <<'__END_OF_FILE__'
           package app.calendarbridge
@@ -291,94 +490,6 @@ jobs:
               raw(key)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
           __END_OF_FILE__
           mkdir -p app/src/main/java/app/calendarbridge
-          cat > app/src/main/java/app/calendarbridge/Ics.kt <<'__END_OF_FILE__'
-          package app.calendarbridge
-
-          import java.text.SimpleDateFormat
-          import java.util.Date
-          import java.util.Locale
-          import java.util.TimeZone
-          import java.util.UUID
-
-          data class CalEvent(
-              val title: String,
-              val begin: Long,
-              val end: Long,
-              val allDay: Boolean,
-              val location: String?,
-              val description: String?,
-              val rrule: String?,
-          )
-
-          /** Builds an iCalendar file (RFC 5545) from an event. */
-          object Ics {
-
-              private fun utc(pattern: String) =
-                  SimpleDateFormat(pattern, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-
-              fun build(e: CalEvent): String {
-                  val stamp = utc("yyyyMMdd'T'HHmmss'Z'")
-                  // Android stores all-day events at midnight UTC
-                  val day = utc("yyyyMMdd")
-
-                  val lines = mutableListOf(
-                      "BEGIN:VCALENDAR",
-                      "VERSION:2.0",
-                      "PRODID:-//Calendar Bridge//EN",
-                      "CALSCALE:GREGORIAN",
-                      "METHOD:PUBLISH",
-                      "BEGIN:VEVENT",
-                      "UID:${UUID.randomUUID()}@calendar-bridge",
-                      "DTSTAMP:${stamp.format(Date())}",
-                  )
-                  if (e.allDay) {
-                      lines += "DTSTART;VALUE=DATE:${day.format(Date(e.begin))}"
-                      lines += "DTEND;VALUE=DATE:${day.format(Date(e.end))}"
-                  } else {
-                      lines += "DTSTART:${stamp.format(Date(e.begin))}"
-                      lines += "DTEND:${stamp.format(Date(e.end))}"
-                  }
-                  lines += "SUMMARY:${escape(e.title)}"
-                  e.location?.let { lines += "LOCATION:${escape(it)}" }
-                  e.description?.let { lines += "DESCRIPTION:${escape(it)}" }
-                  e.rrule?.let { lines += "RRULE:${it.removePrefix("RRULE:")}" }
-                  lines += "END:VEVENT"
-                  lines += "END:VCALENDAR"
-
-                  return lines.joinToString(separator = "\r\n", postfix = "\r\n") { fold(it) }
-              }
-
-              private fun escape(s: String): String = s
-                  .replace("\\", "\\\\")
-                  .replace(";", "\\;")
-                  .replace(",", "\\,")
-                  .replace("\r\n", "\\n")
-                  .replace("\n", "\\n")
-                  .replace("\r", "")
-
-              /** Folds lines at 75 octets without splitting a UTF-8 character. */
-              private fun fold(line: String): String {
-                  val out = StringBuilder()
-                  var bytes = 0
-                  var limit = 75
-                  var i = 0
-                  while (i < line.length) {
-                      val cp = line.codePointAt(i)
-                      val size = String(Character.toChars(cp)).toByteArray(Charsets.UTF_8).size
-                      if (bytes + size > limit) {
-                          out.append("\r\n ")
-                          bytes = 0
-                          limit = 74 // the continuation space counts as 1 octet
-                      }
-                      out.appendCodePoint(cp)
-                      bytes += size
-                      i += Character.charCount(cp)
-                  }
-                  return out.toString()
-              }
-          }
-          __END_OF_FILE__
-          mkdir -p app/src/main/java/app/calendarbridge
           cat > app/src/main/java/app/calendarbridge/MainActivity.kt <<'__END_OF_FILE__'
           package app.calendarbridge
 
@@ -452,20 +563,21 @@ jobs:
               }
           }
           __END_OF_FILE__
-          mkdir -p app/src/main/java/app/calendarbridge
-          cat > app/src/main/java/app/calendarbridge/Prefs.kt <<'__END_OF_FILE__'
-          package app.calendarbridge
 
-          import android.app.Activity
-          import android.app.AlertDialog
-          import android.content.Context
-          import android.content.res.Configuration
-          import android.text.InputType
-          import android.widget.EditText
-          import android.widget.FrameLayout
-          import android.widget.Toast
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-          object Prefs {
-              private const val KEY_EMAIL = "email"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-              private fun sp(c: Context) = c.getSharedPreferences("prefs", Con
+      - name: Build
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calendar-bridge-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
