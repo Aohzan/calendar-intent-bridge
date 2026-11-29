@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/Aohzan/calendar-intent-bridge/compare/v1.0.1...v1.0.2) (2026-11-29)
+
+### Bug Fixes
+
+* refuse only empty intents and follow dark mode in the dialog ([c5fd6e9](https://github.com/Aohzan/calendar-intent-bridge/commit/c5fd6e9543eb8c73860cf9a65a657061f1e82a8f))
+* skip null links of the GitHub release ([2819bd9](https://github.com/Aohzan/calendar-intent-bridge/commit/2819bd9667e68a193e4d700bedaf9c5a3dd6d565))
+
 ## [1.0.1](https://github.com/Aohzan/calendar-intent-bridge/compare/v1.0.0...v1.0.1) (2026-11-29)
 
 ### Bug Fixes
