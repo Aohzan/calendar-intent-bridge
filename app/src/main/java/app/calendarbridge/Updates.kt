@@ -35,15 +35,18 @@ object Updates {
         val assets = json.optJSONArray("assets")
         val apkUrl = (0 until (assets?.length() ?: 0))
             .map { assets!!.getJSONObject(it) }
-            .firstOrNull { it.optString("name").endsWith(".apk") }
-            ?.optString("browser_download_url")
-            ?.takeIf { it.isNotEmpty() }
+            .filter { it.optString("name").endsWith(".apk") }
+            .firstNotNullOfOrNull { it.url("browser_download_url") }
         return Release(
             version = json.getString("tag_name").removePrefix("v"),
             apkUrl = apkUrl,
-            pageUrl = json.optString("html_url", "$REPOSITORY_URL/releases/latest"),
+            pageUrl = json.url("html_url") ?: "$REPOSITORY_URL/releases/latest",
         )
     }
+
+    /** A non-empty string value; Android's optString returns "null" for a JSON null. */
+    private fun JSONObject.url(key: String): String? =
+        optString(key, "").takeIf { it.isNotEmpty() && it != "null" }
 
     /** Compares dotted numeric versions ("1.10.0" > "1.9.2"); a non-numeric part counts as 0. */
     fun isNewer(candidate: String, current: String): Boolean {
