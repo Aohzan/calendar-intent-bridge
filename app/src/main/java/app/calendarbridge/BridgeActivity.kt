@@ -18,7 +18,7 @@ import java.util.TimeZone
 /**
  * Receives the standard "Add to calendar" intent (ACTION_INSERT / EDIT)
  * sent by apps such as SNCF Connect or Doctolib, converts it into an .ics
- * file and hands it over to Nine.
+ * file and hands it over to a calendar app that does not handle that intent.
  */
 class BridgeActivity : Activity() {
 
@@ -43,7 +43,6 @@ class BridgeActivity : Activity() {
             .setTitle(event.title)
             .setMessage(summary(event))
             .setPositiveButton("Open in calendar") { _, _ -> openIcs(uri) }
-            .setNegativeButton("Email it to me") { _, _ -> emailIcs(event, uri) }
             .setNeutralButton("Share…") { _, _ -> shareIcs(event, uri) }
             .setOnCancelListener { finish() }
             .show()
@@ -91,27 +90,12 @@ class BridgeActivity : Activity() {
 
     // ---------- Actions ----------
 
-    /** Opens the .ics directly (works if Nine accepts text/calendar files). */
+    /** Opens the .ics directly (works if the calendar app accepts text/calendar files). */
     private fun openIcs(uri: Uri) {
         val view = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "text/calendar")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        launch(view, "No app can open .ics files. Use \"Email it to me\" instead.")
-    }
-
-    /** Emails the .ics to yourself: it shows up in Nine like an invitation. */
-    private fun emailIcs(e: CalEvent, uri: Uri) {
-        val address = Prefs.email(this)
-        if (address == null) {
-            Prefs.askEmail(this, onSaved = { emailIcs(e, uri) }, onCancel = { finish() })
-            return
-        }
-        val send = sendIntent(e, uri).apply {
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(address))
-            // Restrict the choice to email apps
-            selector = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
-        }
-        launch(send, "No email app found.")
+        launch(view, "No app can open .ics files. Use \"Share…\" instead.")
     }
 
     private fun shareIcs(e: CalEvent, uri: Uri) {

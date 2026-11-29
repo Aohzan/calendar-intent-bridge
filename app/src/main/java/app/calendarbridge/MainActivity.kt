@@ -11,10 +11,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
-/** Settings screen: email address and bridge test. */
+/** Home screen: explanation and bridge test. */
 class MainActivity : Activity() {
-
-    private lateinit var status: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,30 +24,20 @@ class MainActivity : Activity() {
         }
         layout.addView(TextView(this).apply {
             textSize = 16f
-            text = "When an app (SNCF Connect, Doctolib…) offers \"Add to calendar\", " +
-                "pick \"Add via Nine\". The event is converted into an .ics file " +
-                "that you can open in Nine or email to yourself.\n"
+            text = "When an app (SNCF Connect, Doctolib…) offers \"Add to calendar\" and your " +
+                "calendar app does not handle it, pick \"${getString(R.string.bridge_label)}\". " +
+                "The event is converted into an .ics file that you can open in your calendar " +
+                "app or share (by email, for example).\n"
         })
-        status = TextView(this).apply { textSize = 14f }
-        layout.addView(status)
         layout.addView(Button(this).apply {
             text = "Test with a sample event"
             setOnClickListener { test() }
-        })
-        layout.addView(Button(this).apply {
-            text = "Change my email address"
-            setOnClickListener { Prefs.askEmail(this@MainActivity, onSaved = { refresh() }) }
         })
 
         setContentView(ScrollView(this).apply {
             fitsSystemWindows = true
             addView(layout)
         })
-        refresh()
-    }
-
-    private fun refresh() {
-        status.text = "Email address for \"Email it to me\": ${Prefs.email(this) ?: "not set"}\n"
     }
 
     /** Sends exactly the same intent as SNCF Connect or Doctolib. */
@@ -65,7 +53,9 @@ class MainActivity : Activity() {
         try {
             startActivity(i)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "No app received the intent: installation issue?", Toast.LENGTH_LONG).show()
+            toast("No app received the intent: installation issue?")
         }
     }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 }
