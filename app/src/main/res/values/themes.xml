@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.CalendarBridge" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
+    <style name="Theme.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>
