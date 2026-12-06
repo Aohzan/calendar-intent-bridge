@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.3](https://github.com/Aohzan/calendar-intent-bridge/compare/v1.0.2...v1.0.3) (2026-12-06)
+
+### Bug Fixes
+
+* **deps:** bump gradle-wrapper from 9.9.2 to 9.9.3 ([#10](https://github.com/Aohzan/calendar-intent-bridge/issues/10)) ([b8d70c3](https://github.com/Aohzan/calendar-intent-bridge/commit/b8d70c3782dec37fd8c27a887b0eb40d57b4bdd2))
+
 ## [1.0.2](https://github.com/Aohzan/calendar-intent-bridge/compare/v1.0.1...v1.0.2) (2026-11-29)
 
 ### Bug Fixes
