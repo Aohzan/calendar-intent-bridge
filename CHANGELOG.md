@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.4](https://github.com/Aohzan/calendar-intent-bridge/compare/v1.0.3...v1.0.4) (2026-12-13)
+
+### Bug Fixes
+
+* **deps:** bump org.jetbrains.kotlin:kotlin-gradle-plugin ([#15](https://github.com/Aohzan/calendar-intent-bridge/issues/15)) ([a3e9107](https://github.com/Aohzan/calendar-intent-bridge/commit/a3e9107f979650a4d919e5eaa24c5e8b529e60ef))
+
 ## [1.0.3](https://github.com/Aohzan/calendar-intent-bridge/compare/v1.0.2...v1.0.3) (2026-12-06)
 
 ### Bug Fixes
