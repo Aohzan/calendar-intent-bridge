@@ -5,7 +5,7 @@ kotlin = "2.5.0"
 androidx-core = "1.13.1"
 junit = "4.13.2"
 # Real org.json for the JVM unit tests: android.jar only has stubs.
-org-json = "20260814"
+org-json = "20261213"
 
 [libraries]
 androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
