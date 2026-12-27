@@ -2,7 +2,7 @@
 agp = "9.5.3"
 # AGP 9 compiles Kotlin itself (built-in Kotlin); this pins its Kotlin Gradle plugin.
 kotlin = "2.5.0"
-androidx-core = "1.13.1"
+androidx-core = "1.20.0"
 junit = "4.13.2"
 # Real org.json for the JVM unit tests: android.jar only has stubs.
 org-json = "20260814"
